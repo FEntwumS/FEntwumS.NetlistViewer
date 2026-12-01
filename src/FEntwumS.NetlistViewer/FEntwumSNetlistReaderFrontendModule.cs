@@ -584,6 +584,7 @@ public class FEntwumSNetlistReaderFrontendModule : OneWareModuleBase
 		containerRegistry.AddSingleton<IHierarchyJsonParser, HierarchyJsonParser>();
 		containerRegistry.AddSingleton<IHierarchyInformationService, HierarchyInformationService>();
 		containerRegistry.AddSingleton<IStorageService, StorageService>();
+		containerRegistry.AddSingleton<IFileSaveService, FileSaveService>();
 	}
 
 	public override void Initialize(IServiceProvider containerProvider)

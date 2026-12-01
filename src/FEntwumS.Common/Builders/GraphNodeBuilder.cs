@@ -711,12 +711,26 @@ public partial class GraphNodeBuilder<T> : GenericGraphElementBuilder<T> where T
 		Dispatcher.UIThread.Invoke(() =>
 		{
 			var currentMenuItems = _contextMenu.ItemsSource;
+			var newEntry = new MenuItem() { Header = "Save to SVG", Command = SaveToSVGCommand };
 
+			newEntry.AttachedToVisualTree += (sender, args) =>
+			{
+				if (sender is not MenuItem menuItem)
+				{
+					return;
+				}
+
+				if (menuItem.TryFindResource("Icon.Save", menuItem.ActualThemeVariant, out var foundIcon))
+				{
+					menuItem.Icon = new PathIcon() { Data = foundIcon as Geometry };
+				}
+			};
+			
 			if (currentMenuItems is null)
 			{
 				_contextMenu.ItemsSource = new[]
 				{
-					new MenuItem() { Header = "Save to SVG", Command = SaveToSVGCommand }
+					newEntry
 				};
 			}
 			else
@@ -724,7 +738,7 @@ public partial class GraphNodeBuilder<T> : GenericGraphElementBuilder<T> where T
 				List<MenuItem> newItems = new List<MenuItem>();
 				
 				newItems.AddRange(_contextMenu.ItemsSource as IEnumerable<MenuItem> ?? Array.Empty<MenuItem>());
-				newItems.Add(new MenuItem() { Header = "Save to SVG", Command = SaveToSVGCommand});
+				newItems.Add(newEntry);
 
 				_contextMenu.ItemsSource = newItems;
 			}
@@ -738,45 +752,7 @@ public partial class GraphNodeBuilder<T> : GenericGraphElementBuilder<T> where T
 	{
 		if (parameter is GraphEntityNodeControl graphNodeControl)
 		{
-			_ = SaveToSVGAsync(graphNodeControl);
-		}
-	}
-
-	private async Task SaveToSVGAsync(GraphEntityNodeControl graphNodeControl)
-	{
-		// Get the toplevel visual
-		if (TopLevel.GetTopLevel(graphNodeControl) is not { } toplevelVisual)
-		{
-			return;
-		}
-		
-		// Get the save file path through the file picker
-		var path = await StorageProviderHelper.SelectSaveFileAsync(toplevelVisual,
-			"Export netlist to SVG",
-			null,
-			".svg",
-			"netlist.svg",
-			true,
-			new FilePickerFileType("SVG Image") {Patterns = ["*.svg"]});
-
-		if (path == null)
-		{
-			return;
-		}
-
-		try
-		{
-			var file = File.Open(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
-			
-			// Actually write SVG
-			graphNodeControl.ToSVG(file, true, 0.0d, 0.0d, 100.0d, 100.0d);
-			
-			file.Close();
-		}
-		catch (Exception exception)
-		{
-			// Todo improve error handling with better messages
-			ServiceManager.GetService<ILogger>().Error(exception.Message,  exception);
+			_ = ServiceManager.GetService<IFileSaveService>().SaveToSVGAsync(graphNodeControl);
 		}
 	}
 

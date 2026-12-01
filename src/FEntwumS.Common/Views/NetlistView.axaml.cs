@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using FEntwumS.Common.Controls;
+using FEntwumS.Common.Interfaces;
 using FEntwumS.Common.Services;
 using FEntwumS.Common.ViewModels;
 using Microsoft.Extensions.Logging;
@@ -67,48 +68,9 @@ public partial class NetlistView : UserControl
 
 	private void ExportToSVGButton_OnClick(object? sender, RoutedEventArgs e)
 	{
-		_ = ExportToSVGAsync();
-	}
-
-	private async Task ExportToSVGAsync()
-	{
-		// Get the toplevel visual
-		if (TopLevel.GetTopLevel(this) is not { } toplevelVisual)
+		if (PanningNetlistControl.Child is GraphRootNodeControl rootNode)
 		{
-			return;
-		}
-		
-		// Get the save file path through the file picker
-		var path = await StorageProviderHelper.SelectSaveFileAsync(toplevelVisual,
-			"Export netlist to SVG",
-			null,
-			".svg",
-			"netlist.svg",
-			true,
-			new FilePickerFileType("SVG Image") {Patterns = ["*.svg"]});
-
-		if (path == null)
-		{
-			return;
-		}
-
-		try
-		{
-			var file = File.Open(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
-			
-			// Actually write SVG
-
-			if (PanningNetlistControl.Child is GraphRootNodeControl rootNode)
-			{
-				rootNode.ToSVG(file, true, 0, 0, 100, 100);
-			}
-			
-			file.Close();
-		}
-		catch (Exception exception)
-		{
-			// Todo improve error handling with better messages
-			ServiceManager.GetService<ILogger>().Error(exception.Message,  exception);
+			_ = ServiceManager.GetService<IFileSaveService>().SaveToSVGAsync(rootNode);
 		}
 	}
 }
