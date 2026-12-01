@@ -142,7 +142,7 @@ public class GraphEntityNodeControl : GraphNodeControl
 			string svgString = $"<svg width=\"{width}\" height=\"{height}\" xmlns=\"http://www.w3.org/2000/svg\">\n" +
 			                   $"<!--\n" +
 			                   $"{Base64FontProvider.MartianMonoLicense}\n" +
-			                   $"-->" +
+			                   $"-->\n" +
 			                   $"<style>\n" +
 			                   $"@font-face {{ \n" +
 			                   $"font-family: \"MartianMono\";\n" +
@@ -152,7 +152,7 @@ public class GraphEntityNodeControl : GraphNodeControl
 			                   $"font-family: \"MartianMono\", monospace;\n" +
 			                   $"font-size: 12px;\n" +
 			                   $"}} \n" +
-			                   $"</style>";
+			                   $"</style>\n";
 			var svgBytes = new UTF8Encoding(true).GetBytes(svgString);
 		
 			svgFileStream.Write(svgBytes);

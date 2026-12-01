@@ -94,7 +94,8 @@ public class GraphLabelControl : GenericGraphElementControl
 	    double baseY = offsetY + Y * invariantScale + Fontsize;
 	    
 	    // Font sizes in SVG seem to render roughly twenty percent smaller than in OWS/Avalonia. This is corrected for better exports
-	    string svgString = $"<text x=\"{baseX}\" y=\"{baseY}\" font-family=\"MartianMono, monospace\" font-size=\"{Fontsize * 1.25d}px\">{Content}</text>";
+	    // Additionally, a the textLength attribute is specified to prevent overly long labels in SVG viewers that do not support using embedded fonts
+	    string svgString = $"<text x=\"{baseX}\" y=\"{baseY}\" font-family=\"MartianMono, monospace\" font-size=\"{Fontsize * 1.25d}px\" textLength=\"{ElementWidth * invariantScale - 1.0d}\" lengthAdjust=\"spacingAndGlyphs\">{Content}</text>";
 		
 	    var svgBytes = new UTF8Encoding(true).GetBytes(svgString);
 		
