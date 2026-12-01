@@ -425,10 +425,18 @@ public class JsonLoader : IJsonLoader
 				CharCnt += text.Length;
 			}
 
-			if (layoutOptions != null && layoutOptions.AsObject().ContainsKey("font-size"))
+			if (layoutOptions != null)
 			{
-				fontSize = double.Parse(layoutOptions["font-size"]!.GetValue<string>(),
-					System.Globalization.CultureInfo.InvariantCulture);
+				if (layoutOptions.AsObject().ContainsKey("font-size"))
+				{
+					fontSize = double.Parse(layoutOptions["font-size"]!.GetValue<string>(),
+						System.Globalization.CultureInfo.InvariantCulture);
+				}
+
+				if (layoutOptions.AsObject().ContainsKey("actual-width"))
+				{
+					w = Convert.ToDouble(layoutOptions["actual-width"]!.GetValue<string>());
+				}
 			}
 
 			if (h < 2.0d)
