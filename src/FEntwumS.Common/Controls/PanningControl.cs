@@ -142,29 +142,10 @@ public class PanningControl : UserControl
 	    
 	    // Compute the total scale difference
 	    double deltaScaleToApply = Math.Pow(ZoomStepSize, verticalDelta);
-	    double newScale = 1.0d;
 	    
-	    // Update the scale
-	    if (Child is not null)
-	    {
-		    Child.IsHitTestVisible = false;
-		    Child.Scale *= deltaScaleToApply;
-		    newScale = Child.Scale;
-	    }
-
-	    // Update the offset in the root to visually zoom towards / away from the cursor
-	    OffsetX *= deltaScaleToApply;
-	    OffsetX += pointer.X - pointer.X * deltaScaleToApply;
-	    OffsetY *= deltaScaleToApply;
-	    OffsetY += pointer.Y - pointer.Y * deltaScaleToApply;
+	    ZoomRelative(deltaScaleToApply, pointer);
 	    
 	    e.Handled = true;
-	    
-	    ScaleChangedCommand?.Execute(newScale);
-	    
-	    InvalidateMeasure();
-	    
-	    Child?.IsHitTestVisible = true;
     }
     
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
@@ -258,6 +239,31 @@ public class PanningControl : UserControl
     
     #region Utility methods
 
+    protected virtual void ZoomRelative(double deltaScaleToApply, Point pointerPosition)
+    {
+	    double newScale = 1.0d;
+	    
+	    // Update the scale
+	    if (Child is not null)
+	    {
+		    Child.IsHitTestVisible = false;
+		    Child.Scale *= deltaScaleToApply;
+		    newScale = Child.Scale;
+	    }
+
+	    // Update the offset in the root to visually zoom towards / away from the cursor
+	    OffsetX *= deltaScaleToApply;
+	    OffsetX += pointerPosition.X - pointerPosition.X * deltaScaleToApply;
+	    OffsetY *= deltaScaleToApply;
+	    OffsetY += pointerPosition.Y - pointerPosition.Y * deltaScaleToApply;
+	    
+	    ScaleChangedCommand?.Execute(newScale);
+	    
+	    InvalidateMeasure();
+	    
+	    Child?.IsHitTestVisible = true;
+    }
+
     public void ZoomToFit()
     {
 	    if (Child is not null)
@@ -272,7 +278,7 @@ public class PanningControl : UserControl
 	    }
     }
 
-    protected virtual void ZoomToRect(Rect shownBounds)
+    protected virtual void ZoomToRect(Rect shownBounds, double minimumScale = Double.Epsilon, double maximumScale = Double.PositiveInfinity)
     {
 	    if (Child is null)
 	    {
@@ -286,23 +292,23 @@ public class PanningControl : UserControl
 	    
 	    double scaleX = Bounds.Width / shownBounds.Width;
 	    double scaleY = Bounds.Height / shownBounds.Height;
+	    
+	    double newScale = Math.Min(scaleX, scaleY);
 
-	    if (scaleX < scaleY) // Bounds to be shown are relatively wider than the viewport area
+	    if (newScale < minimumScale)
 	    {
-		    // Set the new scale
-		    Child.Scale = scaleX;
-		    
-		    // Set the correct offset to vertically center the child
-		    OffsetX = shownBounds.X * -scaleX;
-		    OffsetY = ((shownBounds.Y + (shownBounds.Height / 2.0d)) * -scaleX) + (Bounds.Height / 2.0d);
-	    }
-	    else
+		    newScale = minimumScale;
+	    } else if (newScale > maximumScale)
 	    {
-		    Child.Scale = scaleY;
-		    
-		    OffsetX = ((shownBounds.X + (shownBounds.Width / 2.0d)) * -scaleY)  + (Bounds.Width / 2.0d);
-		    OffsetY = shownBounds.Y * -scaleY;
+		    newScale = maximumScale;
 	    }
+
+	    // Set the new scale
+	    Child.Scale = newScale;
+	    
+	    // Set the correct offset to vertically center the child
+	    OffsetX = ((shownBounds.X + (shownBounds.Width / 2.0d)) * -newScale) + (Bounds.Width / 2.0d);
+	    OffsetY = ((shownBounds.Y + (shownBounds.Height / 2.0d)) * -newScale) + (Bounds.Height / 2.0d);
 	    
 	    InvalidateMeasure();
     }
