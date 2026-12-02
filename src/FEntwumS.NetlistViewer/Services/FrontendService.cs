@@ -260,7 +260,7 @@ public class FrontendService : IFrontendService
 			("OneWare.GhdlExtension", new Version(1, 0, 0), []),
 				("osscadsuite", new Version(2025, 01, 21), []),
 				("ghdl", new Version(5, 0, 1), [new Version(5, 1, 1)]),
-				(FEntwumSNetlistReaderFrontendModule.NetlistViewerBackendPackage.Id!, new Version(0, 12, 5), []),
+				(FEntwumSNetlistReaderFrontendModule.NetlistViewerBackendPackage.Id!, new Version(0, 13, 0), []),
 				(FEntwumSNetlistReaderFrontendModule.JREPackage.Id!, new Version(21, 0, 6), [])
 		];
 

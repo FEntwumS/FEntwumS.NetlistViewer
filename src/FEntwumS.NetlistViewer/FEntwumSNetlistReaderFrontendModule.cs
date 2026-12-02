@@ -353,6 +353,27 @@ public class FEntwumSNetlistReaderFrontendModule : OneWareModuleBase
 						]
 					}
 				]
+			},
+			new PackageVersion()
+			{
+				Version = "0.13.0",
+				Targets =
+				[
+					new PackageTarget()
+					{
+						Target = "all",
+						Url =
+							"https://github.com/FEntwumS/NetlistReaderBackend/releases/download/v0.13.0/fentwums-netlist-reader-server-v0.13.0.tar.gz",
+						AutoSetting =
+						[
+							new PackageAutoSetting()
+							{
+								RelativePath = "fentwums-netlist-reader",
+								SettingKey = FentwumSNetlistViewerSettingsHelper.NetlistPathSettingKey,
+							}
+						]
+					}
+				]
 			}
 		]
 	};
@@ -584,6 +605,7 @@ public class FEntwumSNetlistReaderFrontendModule : OneWareModuleBase
 		containerRegistry.AddSingleton<IHierarchyJsonParser, HierarchyJsonParser>();
 		containerRegistry.AddSingleton<IHierarchyInformationService, HierarchyInformationService>();
 		containerRegistry.AddSingleton<IStorageService, StorageService>();
+		containerRegistry.AddSingleton<IFileSaveService, FileSaveService>();
 	}
 
 	public override void Initialize(IServiceProvider containerProvider)

@@ -2,7 +2,9 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
@@ -10,6 +12,7 @@ using FEntwumS.Common.Assets;
 using FEntwumS.Common.Controls;
 using FEntwumS.Common.Interfaces;
 using FEntwumS.Common.Services;
+using Microsoft.Extensions.Logging;
 using OneWare.Essentials.Helpers;
 using OneWare.Essentials.Services;
 using OneWare.Essentials.ViewModels;
@@ -692,6 +695,64 @@ public partial class GraphNodeBuilder<T> : GenericGraphElementBuilder<T> where T
 
 		        (document as IEditor)?.JumpToLine((int)line);
 	        }
+		}
+	}
+	
+	public GraphNodeBuilder<T> WithSaveToSVGContextMenuAction()
+	{
+		if (_contextMenu is null)
+		{
+			Dispatcher.UIThread.Invoke(() =>
+			{
+				_contextMenu = new ContextMenu();
+			});
+		}
+
+		Dispatcher.UIThread.Invoke(() =>
+		{
+			var currentMenuItems = _contextMenu.ItemsSource;
+			var newEntry = new MenuItem() { Header = "Save to SVG", Command = SaveToSVGCommand };
+
+			newEntry.AttachedToVisualTree += (sender, args) =>
+			{
+				if (sender is not MenuItem menuItem)
+				{
+					return;
+				}
+
+				if (menuItem.TryFindResource("Icon.Save", menuItem.ActualThemeVariant, out var foundIcon))
+				{
+					menuItem.Icon = new PathIcon() { Data = foundIcon as Geometry };
+				}
+			};
+			
+			if (currentMenuItems is null)
+			{
+				_contextMenu.ItemsSource = new[]
+				{
+					newEntry
+				};
+			}
+			else
+			{
+				List<MenuItem> newItems = new List<MenuItem>();
+				
+				newItems.AddRange(_contextMenu.ItemsSource as IEnumerable<MenuItem> ?? Array.Empty<MenuItem>());
+				newItems.Add(newEntry);
+
+				_contextMenu.ItemsSource = newItems;
+			}
+		});
+
+		return this;
+	}
+	
+	[RelayCommand]
+	private async void SaveToSVG(object? parameter)
+	{
+		if (parameter is GraphEntityNodeControl graphNodeControl)
+		{
+			_ = ServiceManager.GetService<IFileSaveService>().SaveToSVGAsync(graphNodeControl);
 		}
 	}
 
