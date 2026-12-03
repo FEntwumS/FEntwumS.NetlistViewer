@@ -82,6 +82,16 @@ public class PanningNetlistControl : PanningControl
 	    InvalidateMeasure();
     }
 
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+	    base.OnPropertyChanged(e);
+	    
+	    if (e.Property == BoundsProperty)
+	    {
+		    UpdateViewPort();
+	    }
+    }
+
     private void UpdateViewPort()
     {
 	    if (Child is GraphRootNodeControl graphRootNodeControl)
