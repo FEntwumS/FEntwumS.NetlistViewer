@@ -35,6 +35,9 @@
             ScaleChangedCommand="{Binding ScaleChangedCommand}"
             ProjectRootFolder="{Binding ProjectRootFolder}"
             ZoomBounds="{Binding ZoomBounds}"
+            MinimumSmallestDimensionLength="100"
+            MaximumZoom="5"
+            MinimumVisiblePixels="50"
             >
             
         </controls:PanningNetlistControl>

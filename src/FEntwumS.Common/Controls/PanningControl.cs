@@ -78,6 +78,47 @@ public class PanningControl : UserControl
     public static readonly StyledProperty<ICommand?> ScaleChangedCommandProperty =
 	    AvaloniaProperty.Register<Button, ICommand?>(nameof(ScaleChangedCommand), enableDataValidation: true);
     
+    /*
+     * This Property sets the maximum zoom level allowed for this netlist. This limits the maximum magnification the
+     * user can zoom to, thereby preventing a crash caused by font sizes being limited
+     */
+    public double MaximumZoom
+    {
+	    get => GetValue(MaximumZoomProperty);
+	    set => SetValue(MaximumZoomProperty, value);
+    }
+    
+    public static readonly StyledProperty<double> MaximumZoomProperty =
+	    AvaloniaProperty.Register<PanningNetlistControl, double>(nameof(MaximumZoom),
+		    defaultBindingMode: BindingMode.TwoWay,
+		    defaultValue: 5.0d);
+
+    /*
+     * This Property sets the minimum length of either the X or Y dimension of the toplevel after scaling has been applied.
+     * It is measured in Avalonia pixels. This prevents the user from zooming out too far and thereby losing content
+     */
+    public double MinimumSmallestDimensionLength
+    {
+	    get => GetValue(MinimumSmallestDimensionLengthProperty);
+	    set => SetValue(MinimumSmallestDimensionLengthProperty, value);
+    }
+    
+    public static readonly StyledProperty<double> MinimumSmallestDimensionLengthProperty =
+	    AvaloniaProperty.Register<PanningNetlistControl, double>(nameof(MinimumSmallestDimensionLength),
+		    defaultBindingMode: BindingMode.TwoWay,
+		    defaultValue: 100.0d);
+
+    public double MinimumVisiblePixels
+    {
+	    get => GetValue(MinimumVisiblePixelsProperty);
+	    set => SetValue(MinimumVisiblePixelsProperty, value);
+    }
+
+    public static readonly StyledProperty<double> MinimumVisiblePixelsProperty =
+	    AvaloniaProperty.Register<PanningNetlistControl, double>(nameof(MinimumVisiblePixels),
+		    defaultBindingMode: BindingMode.TwoWay,
+		    defaultValue: Double.NegativeInfinity);
+    
     #endregion
     
     #region Variables
@@ -176,6 +217,8 @@ public class PanningControl : UserControl
 		    OffsetX += currentPointerPosition.X - _pointerPosition.X;
 		    OffsetY += currentPointerPosition.Y - _pointerPosition.Y;
 		    
+		    FixPosition();
+		    
 		    InvalidateArrange();
 	    }
 	    
@@ -191,9 +234,7 @@ public class PanningControl : UserControl
 			    ZoomToRect(newZoomBounds);
 			    ZoomBounds = null;
 		    }
-	    }
-
-	    if (e.Property == ChildProperty)
+	    } else if (e.Property == ChildProperty)
 	    {
 		    LogicalChildren.Clear();
 		    VisualChildren.Clear();
@@ -205,6 +246,9 @@ public class PanningControl : UserControl
 		    }
 		    
 		    InvalidateArrange();
+	    } else if (e.Property == BoundsProperty)
+	    {
+		    FixPosition();
 	    }
 	    
 	    base.OnPropertyChanged(e);
@@ -246,9 +290,22 @@ public class PanningControl : UserControl
 	    // Update the scale
 	    if (Child is not null)
 	    {
+		    double invariantScale = 1.0d / Child.Scale;
+		    double minimumScale = Math.Max(MinimumSmallestDimensionLength / (Child.ElementWidth * invariantScale), MinimumSmallestDimensionLength / (Child.ElementHeight * invariantScale));
+		    double maximumScale = MaximumZoom;
+		    newScale = Child.Scale * deltaScaleToApply;
+
+		    if (newScale < minimumScale)
+		    {
+			    deltaScaleToApply = minimumScale / Child.Scale;
+		    } else if (newScale > maximumScale)
+		    {
+			    deltaScaleToApply = maximumScale / Child.Scale;
+		    }
+		    
 		    Child.IsHitTestVisible = false;
 		    Child.Scale *= deltaScaleToApply;
-		    newScale = Child.Scale;
+		    
 	    }
 
 	    // Update the offset in the root to visually zoom towards / away from the cursor
@@ -256,6 +313,8 @@ public class PanningControl : UserControl
 	    OffsetX += pointerPosition.X - pointerPosition.X * deltaScaleToApply;
 	    OffsetY *= deltaScaleToApply;
 	    OffsetY += pointerPosition.Y - pointerPosition.Y * deltaScaleToApply;
+	    
+	    FixPosition();
 	    
 	    ScaleChangedCommand?.Execute(newScale);
 	    
@@ -278,12 +337,15 @@ public class PanningControl : UserControl
 	    }
     }
 
-    protected virtual void ZoomToRect(Rect shownBounds, double minimumScale = Double.Epsilon, double maximumScale = Double.PositiveInfinity)
+    protected virtual void ZoomToRect(Rect shownBounds)
     {
 	    if (Child is null)
 	    {
 		    return;
 	    }
+	    
+	    double minimumScale = Math.Min(MinimumSmallestDimensionLength / Child.ElementWidth, MinimumSmallestDimensionLength / Child.ElementHeight);
+	    double maximumScale = MaximumZoom;
 	    
 	    if (shownBounds.Width == 0 || shownBounds.Height == 0 || double.IsNaN(shownBounds.Width) || double.IsNaN(shownBounds.Height))
 	    {
@@ -310,7 +372,39 @@ public class PanningControl : UserControl
 	    OffsetX = ((shownBounds.X + (shownBounds.Width / 2.0d)) * -newScale) + (Bounds.Width / 2.0d);
 	    OffsetY = ((shownBounds.Y + (shownBounds.Height / 2.0d)) * -newScale) + (Bounds.Height / 2.0d);
 	    
+	    FixPosition();
+	    
 	    InvalidateMeasure();
+    }
+
+    protected virtual void FixPosition()
+    {
+	    if (Child is null)
+	    {
+		    return;
+	    }
+
+	    double scaledBuffer = Child.Scale * MinimumVisiblePixels;
+	    double minimumX = -Child.ElementWidth  + scaledBuffer,
+		    maximumX = Bounds.Width - scaledBuffer,
+		    minimumY = -Child.ElementHeight + scaledBuffer,
+		    maximumY = Bounds.Height - scaledBuffer;
+
+	    if (OffsetX < minimumX)
+	    {
+		    OffsetX = minimumX;
+	    }  else if (OffsetX > maximumX)
+	    {
+		    OffsetX = maximumX;
+	    }
+	    
+	    if (OffsetY < minimumY) 
+	    {
+		    OffsetY = minimumY;
+	    }   else if (OffsetY > maximumY) 
+	    {
+		    OffsetY = maximumY;
+	    }
     }
     
     #endregion
