@@ -384,11 +384,10 @@ public class PanningControl : UserControl
 		    return;
 	    }
 
-	    double scaledBuffer = Child.Scale * MinimumVisiblePixels;
-	    double minimumX = -Child.ElementWidth  + scaledBuffer,
-		    maximumX = Bounds.Width - scaledBuffer,
-		    minimumY = -Child.ElementHeight + scaledBuffer,
-		    maximumY = Bounds.Height - scaledBuffer;
+	    double minimumX = -Child.ElementWidth + MinimumVisiblePixels,
+		    maximumX = Bounds.Width - MinimumVisiblePixels,
+		    minimumY = -Child.ElementHeight + MinimumVisiblePixels,
+		    maximumY = Bounds.Height - MinimumVisiblePixels;
 
 	    if (OffsetX < minimumX)
 	    {

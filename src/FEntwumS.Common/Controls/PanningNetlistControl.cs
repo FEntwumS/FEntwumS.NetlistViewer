@@ -108,6 +108,44 @@ public class PanningNetlistControl : PanningControl
 	    }
     }
 
+    protected override void FixPosition()
+    {
+	    if (Child is not GraphRootNodeControl graphRootNodeControl)
+	    {
+		    return;
+	    }
+
+	    var toplevelCandidates = graphRootNodeControl.Items.Where(i => i is GraphEntityNodeControl).ToList();
+
+	    if (!toplevelCandidates.Any())
+	    {
+		    return;
+	    }
+	    
+	    var toplevel = toplevelCandidates.First();
+
+	    double minimumX = -toplevel.ElementWidth - toplevel.X + MinimumVisiblePixels,
+		    maximumX = Bounds.Width - toplevel.X - MinimumVisiblePixels,
+		    minimumY = -toplevel.ElementHeight - toplevel.Y + MinimumVisiblePixels,
+		    maximumY = Bounds.Height - toplevel.Y - MinimumVisiblePixels;
+
+	    if (OffsetX < minimumX)
+	    {
+		    OffsetX = minimumX;
+	    }  else if (OffsetX > maximumX)
+	    {
+		    OffsetX = maximumX;
+	    }
+	    
+	    if (OffsetY < minimumY) 
+	    {
+		    OffsetY = minimumY;
+	    }   else if (OffsetY > maximumY) 
+	    {
+		    OffsetY = maximumY;
+	    }
+    }
+
     #endregion
     
     #region Rendering
