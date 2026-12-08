@@ -60,6 +60,7 @@ public class FentwumSNetlistViewerSettingsHelper
 	public static readonly string FreezeGUIStateKey = "NetlistViewer_FreezeGUIState";
 	public static readonly string ShowEdgeAABB = "NetlistViewer_ShowEdgeAABB";
 	public static readonly string FillEdgeAABB = "NetlistViewer_FillEdgeAABB";
+	public static readonly string ShowScaffolding = "NetlistViewer_ShowScaffolding";
 	#endif
 
 	public static readonly string AutomaticNetlistGenerationIntervalKey =

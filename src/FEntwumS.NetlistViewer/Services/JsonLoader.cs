@@ -5,6 +5,7 @@ using FEntwumS.Common.Controls;
 using FEntwumS.Common.Interfaces;
 using FEntwumS.Common.Services;
 using FEntwumS.Common.Types;
+using FEntwumS.NetlistViewer.Helpers;
 using Microsoft.Extensions.Logging;
 using OneWare.Essentials.Services;
 
@@ -146,7 +147,7 @@ public class JsonLoader : IJsonLoader
 		// If the GC isn't called explicitly, the dead objects of the JSON file will just stay in the Gen 2 Heap
 		GC.Collect();
 
-		// _logger.Log("Number of Objects: " + items.Count);
+		_logger.Log($"Number of Objects: {NodeCnt + PortCnt + EdgeCnt + JunctionCnt + LabelCnt}");
 		_logger.Log("Number of nodes: " + NodeCnt);
 		_logger.Log("Number of ports: " + PortCnt);
 		_logger.Log("Number of edges: " + EdgeCnt);
@@ -262,7 +263,13 @@ public class JsonLoader : IJsonLoader
 
 		if (!string.Equals((string)node["id"]!, "root", StringComparison.Ordinal))
 		{
-			if (!isScaffolding)
+			#if DEBUG
+			
+			isScaffolding = isScaffolding && !ServiceManager.GetService<ISettingsService>().GetSettingValue<bool>(FentwumSNetlistViewerSettingsHelper.ShowScaffolding);
+			
+			#endif
+			
+			if (!isScaffolding )
 			{
 				if (celltype == "HDL_ENTITY")
 				{
@@ -557,6 +564,12 @@ public class JsonLoader : IJsonLoader
 			{
 				h  = 10.0d;
 			}
+			
+#if DEBUG
+			
+			isScaffolding = isScaffolding && !ServiceManager.GetService<ISettingsService>().GetSettingValue<bool>(FentwumSNetlistViewerSettingsHelper.ShowScaffolding);
+			
+#endif
 
 			if (!isScaffolding)
 			{
@@ -789,6 +802,12 @@ public class JsonLoader : IJsonLoader
 
 					BendCnt += 3;
 				}
+				
+#if DEBUG
+			
+				isScaffolding = isScaffolding && !ServiceManager.GetService<ISettingsService>().GetSettingValue<bool>(FentwumSNetlistViewerSettingsHelper.ShowScaffolding);
+			
+#endif
 
 				if (!isScaffolding)
 				{

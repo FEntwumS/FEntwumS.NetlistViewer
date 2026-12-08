@@ -955,6 +955,8 @@ public class FEntwumSNetlistReaderFrontendModule : OneWareModuleBase
 			FentwumSNetlistViewerSettingsHelper.ShowEdgeAABB, new CheckBoxSetting("Show edge AABB", false));
 		ServiceManager.GetService<ISettingsService>().RegisterSetting("Netlist Viewer", "Experimental",
 			FentwumSNetlistViewerSettingsHelper.FillEdgeAABB, new CheckBoxSetting("Fill edge AABB", false));
+		ServiceManager.GetService<ISettingsService>().RegisterSetting("Netlist Viewer", "Experimental",
+			FentwumSNetlistViewerSettingsHelper.ShowScaffolding, new CheckBoxSetting("Show scaffolding", false));
 		#endif
 
 		ServiceManager.GetService<ILogger>().Log("Registered custom settings");
