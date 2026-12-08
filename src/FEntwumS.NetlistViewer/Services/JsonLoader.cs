@@ -448,7 +448,8 @@ public class JsonLoader : IJsonLoader
 
 			if (h < 2.0d)
 			{
-				h = 10.0d;
+				h = fontSize + 5;
+				y -= h / 2.0d;
 			}
 
 			if (w < 0)
