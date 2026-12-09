@@ -374,6 +374,27 @@ public class FEntwumSNetlistReaderFrontendModule : OneWareModuleBase
 						]
 					}
 				]
+			},
+			new PackageVersion()
+			{
+				Version = "0.13.1",
+				Targets =
+				[
+					new PackageTarget()
+					{
+						Target = "all",
+						Url =
+							"https://github.com/FEntwumS/NetlistReaderBackend/releases/download/v0.13.1/fentwums-netlist-reader-server-v0.13.1.tar.gz",
+						AutoSetting =
+						[
+							new PackageAutoSetting()
+							{
+								RelativePath = "fentwums-netlist-reader",
+								SettingKey = FentwumSNetlistViewerSettingsHelper.NetlistPathSettingKey,
+							}
+						]
+					}
+				]
 			}
 		]
 	};
@@ -955,6 +976,8 @@ public class FEntwumSNetlistReaderFrontendModule : OneWareModuleBase
 			FentwumSNetlistViewerSettingsHelper.ShowEdgeAABB, new CheckBoxSetting("Show edge AABB", false));
 		ServiceManager.GetService<ISettingsService>().RegisterSetting("Netlist Viewer", "Experimental",
 			FentwumSNetlistViewerSettingsHelper.FillEdgeAABB, new CheckBoxSetting("Fill edge AABB", false));
+		ServiceManager.GetService<ISettingsService>().RegisterSetting("Netlist Viewer", "Experimental",
+			FentwumSNetlistViewerSettingsHelper.ShowScaffolding, new CheckBoxSetting("Show scaffolding", false));
 		#endif
 
 		ServiceManager.GetService<ILogger>().Log("Registered custom settings");
