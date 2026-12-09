@@ -734,6 +734,15 @@
           "target": "all"
         }
       ]
+    },
+    {
+      "version": "0.19.1",
+      "minStudioVersion": "1.0.47.0",
+      "targets": [
+        {
+          "target": "all"
+        }
+      ]
     }
   ]
 }
